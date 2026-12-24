@@ -138,14 +138,15 @@
 </g>
 
 <g id="c-power" class="comp">
-<path d="M1152 145H1196" stroke="#20262E" stroke-width="13" stroke-linecap="round"/><path d="M1152 145H1196" stroke="#48525E" stroke-width="3"/>
-<rect x="1192" y="108" width="52" height="74" rx="9" fill="#EEF1F5" stroke="#A9B2BD" stroke-width="2"/><path d="M1244 130h12M1244 160h12" stroke="#A9B2BD" stroke-width="6"/>
-<text class="ts" x="1218" y="142" text-anchor="middle" fill="#333">5 V</text><text class="ts" x="1218" y="158" text-anchor="middle" fill="#333">2 A</text><text class="ts sub" x="1218" y="202" text-anchor="middle">Cargador</text>
-<rect x="890" y="92" width="226" height="106" rx="8" fill="#4B34A0" stroke="#2D1D6B" stroke-width="2"/>
-<rect x="1088" y="122" width="66" height="46" rx="12" fill="#C9CDD2" stroke="#8D949C"/><rect x="1102" y="136" width="38" height="18" rx="9" fill="#2A2F36"/>
+<path d="M1206 145H1256" stroke="#20262E" stroke-width="11" stroke-linecap="round"/><path d="M1206 145H1250" stroke="#48525E" stroke-width="3"/>
+<rect x="1240" y="127" width="22" height="36" rx="5" fill="#EEF1F5" stroke="#A9B2BD" stroke-width="2"/><path d="M1262 136h12M1262 154h12" stroke="#A9B2BD" stroke-width="5"/>
+<rect x="890" y="92" width="318" height="106" rx="10" fill="#3A4452" stroke="#1B222B" stroke-width="2"/>
+<rect x="1040" y="106" width="148" height="56" rx="6" fill="#07130D" stroke="#11171E" stroke-width="2"/>
+<text x="1114" y="145" text-anchor="middle" font-family="Consolas,monospace" font-size="30" font-weight="700" fill="#5CFF9D">5.0 V</text>
+<text class="ts" x="1114" y="183" text-anchor="middle" fill="#D5DCE6">2 A o más</text>
 <g fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"><circle cx="904" cy="120" r="6"/><circle cx="904" cy="168" r="6"/></g>
-<text class="th" x="920" y="125" fill="#FFB9B9">VBUS (5 V)</text><text class="th" x="920" y="173" fill="#fff">GND</text>
-<text class="th lbl" x="1003" y="222" text-anchor="middle">Módulo USB-C</text>
+<text class="th" x="920" y="125" fill="#FFB9B9">+ (5 V)</text><text class="th" x="920" y="173" fill="#fff">− (GND)</text>
+<text class="th lbl" x="1049" y="222" text-anchor="middle">Fuente de poder 5 V</text>
 </g>
 
 <g id="c-pir" class="comp">
@@ -225,8 +226,8 @@
 <script>
 const C={"v5":"#FF5A5A","gnd":"#AEB6CC","out":"#FFE45C"};
 const W={
- pv:{g:"Fuente USB 5 V",c:C.v5,t:["Fuente VBUS","5V"],d:"M904 120H470V250H510"},
- pg:{g:"Fuente USB 5 V",c:C.gnd,t:["Fuente GND","GND"],d:"M904 168H800V388H730"},
+ pv:{g:"Fuente de poder 5 V",c:C.v5,t:["Fuente +","5V"],d:"M904 120H470V250H510"},
+ pg:{g:"Fuente de poder 5 V",c:C.gnd,t:["Fuente −","GND"],d:"M904 168H800V388H730"},
  vcc:{g:"Sensor PIR",c:C.v5,t:["PIR VCC","5V"],d:"M280 250H510",dot:[470,250,C.v5]},
  out:{g:"Sensor PIR",c:C.out,t:["PIR OUT","IO13"],d:"M280 320H440V388H510"},
  sgnd:{g:"Sensor PIR",c:C.gnd,t:["PIR GND","GND"],d:"M280 390H390V327A7 7 0 0 0 390 313V296H510"}
@@ -235,7 +236,7 @@ const FULL=[30,60,1240,810];
 const STEPS=[
  {intro:true,view:FULL},
  {n:"Paso 1",title:"ESP32‑CAM",sub:"Modelo AI‑Thinker. La cámara con Wi‑Fi: toma la foto y la manda.",comps:["c-board"],wires:[],notes:["Primero grábale <b>firmware.bin</b> en su base USB","Después quítala de la base: tapa los pines"],view:[380,176,480,470]},
- {n:"Paso 2",title:"Fuente USB de 5 V",sub:"Un módulo USB-C con el cargador de un celular.",comps:["c-power"],wires:["pv","pg"],warn:"⚠️ Cargador de 5 V y 2 A o más, siempre al pin 5V. Nunca al 3V3.",view:[440,60,830,590]},
+ {n:"Paso 2",title:"Fuente de poder de 5 V",sub:"El + va al pin 5V y el − va a GND.",comps:["c-power"],wires:["pv","pg"],warn:"⚠️ De 5 V y 2 A o más. Si es ajustable, ponla en 5 V antes de conectar. Nunca al 3V3.",view:[440,60,830,590]},
  {n:"Paso 3",title:"Sensor PIR HC‑SR501",sub:"Detecta el calor de una persona que se mueve.",comps:["c-pir"],wires:["vcc","out","sgnd"],notes:["<b>TIEMPO</b> al mínimo · <b>SENS</b> a la mitad"],warn:"⚠️ Los nombres de los pines están debajo de la cúpula blanca. Lee las letras, no confíes en el orden.",view:[50,150,720,500]},
  {n:"¡Listo!",title:"¡Foto a tu celular!",sub:"Alguien pasa, el sensor avisa y tu bot de Telegram te manda la foto.",comps:["c-person","c-phone"],wires:[],notes:["Pide una foto cuando quieras con <b>/foto</b>"],final:true,view:FULL}
 ];

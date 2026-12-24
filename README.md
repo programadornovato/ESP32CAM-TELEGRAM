@@ -26,8 +26,7 @@ Cámara de seguridad casera con una **ESP32-CAM AI-Thinker** y un **sensor de mo
 | **ESP32-CAM AI-Thinker** con cámara OV2640 | La más común, con PSRAM |
 | Base **ESP32-CAM-MB** (USB) | Para grabar el firmware. Normalmente viene con la cámara |
 | Sensor de movimiento **PIR HC-SR501** | También sirve el mini **AM312** (revisa el orden de sus pines) |
-| Módulo USB-C hembra a pines | O un cable USB recortado, para alimentar el montaje final |
-| Cargador USB **5 V / 2 A** | Con menos corriente, la cámara se reinicia al usar el Wi-Fi |
+| **Fuente de poder de 5 V / 2 A** o más | Para alimentar el montaje final. Con menos corriente, la cámara se reinicia al usar el Wi-Fi |
 | 5 × cables dupont hembra-hembra | |
 
 ## 🔌 Conexiones
@@ -41,8 +40,9 @@ Cámara de seguridad casera con una **ESP32-CAM AI-Thinker** y un **sensor de mo
 | Componente | Pin | ESP32-CAM |
 |---|---|---|
 | **PIR HC-SR501** | VCC / OUT / GND | 5V / **IO13** / GND |
-| **Fuente USB 5 V** | VBUS / GND | 5V / GND |
+| **Fuente de poder 5 V** | + / − | 5V / GND |
 
+- Si tu fuente es ajustable, **ponla en 5 V antes de conectar** la cámara. Cuida que **+** y **−** no queden al revés.
 - El **OUT del HC-SR501 sale a 3.3 V**: va directo a IO13, sin resistencias.
 - Los nombres de los pines del PIR están **debajo de la cúpula blanca** (se quita jalándola). Lee las letras, no confíes en el orden.
 - Ajusta los potenciómetros del PIR: **TIEMPO al mínimo** y **SENS a la mitad**.
@@ -100,7 +100,7 @@ Los ajustes se guardan aunque se vaya la luz.
 
 | Síntoma | Solución |
 |---|---|
-| Se reinicia sola o sale `Brownout detector was triggered` | Usa un cargador de 5 V / 2 A y un cable corto. No la alimentes por 3V3 |
+| Se reinicia sola o sale `Brownout detector was triggered` | Usa una fuente de 5 V / 2 A y cables cortos. No la alimentes por 3V3 |
 | `Camera init failed` o *"La cámara no respondió"* | Cable plano flojo: levanta la pestaña negra, mételo bien y ciérrala |
 | No aparece la red `Camara-XXXX` | Presiona **RST** 3 veces seguidas |
 | No se conecta al Wi-Fi | Revisa la contraseña y que la red sea de **2.4 GHz** |
