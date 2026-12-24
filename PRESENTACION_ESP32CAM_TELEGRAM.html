@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32-CAM + Telegram · Conexiones animadas</title>
+<style>
+:root{color-scheme:dark;--text:#eaf6ff;--muted:#9eb5cb}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111e;font-family:Arial,Helvetica,sans-serif}body{display:grid;place-items:center}#stage{width:100vw;height:100vh;display:block}svg text{font-family:Arial,Helvetica,sans-serif;fill:var(--text);dominant-baseline:middle}svg .muted{fill:var(--muted)}svg .component-title{font-size:29px;font-weight:800;letter-spacing:.3px}svg .component-sub{font-size:17px;fill:#9eb5cb;font-weight:500}svg .pintext{font-size:15px;font-weight:700;font-family:Consolas,monospace}svg .wire{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:7;filter:url(#wireGlow)}svg .wirebase{fill:none;stroke:#081421;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}svg .stepgroup{opacity:0;pointer-events:none}svg .trace{stroke-dasharray:1;stroke-dashoffset:1}svg .hotpoint{fill:white;filter:url(#strongGlow)}#toolbar{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border:1px solid #30485f;border-radius:12px;background:#101e2ef5;box-shadow:0 4px 24px #0005;transition:opacity .2s;white-space:nowrap;z-index:2}#toolbar button,#speed{background:#172c42;border:1px solid #39516b;border-radius:7px;padding:7px 12px;color:#e9f5ff;font-size:13px;cursor:pointer;font-weight:600}#toolbar button.primary{background:#0d92ad;color:#071722;border-color:#33c7e0}#toolbar button:hover,#speed:hover{background:#28506d;color:white}#toolbar button:focus-visible,#speed:focus-visible{outline:2px solid #5fe9ff}#toolbar button:disabled{opacity:.45;cursor:not-allowed}#toolbar .sep{height:23px;width:1px;background:#39516b}body.clean #toolbar{opacity:0;pointer-events:none}body.clean{cursor:none}#toolbar:focus-within{opacity:1;pointer-events:auto}@media(max-width:700px){#toolbar{gap:2px;max-width:98vw;overflow-x:auto}#toolbar button,#speed{font-size:11px;padding:6px 7px}}@media print{#toolbar{display:none}#stage{width:100vw;height:auto}}
+svg .connector{cursor:crosshair}svg .connector-hit{fill:transparent;pointer-events:visiblePainted}svg .connector-halo{opacity:0;pointer-events:none;transition:opacity .15s ease}svg .connector-core,svg .connector-pad,svg .connector-text{transition:fill .15s ease,stroke .15s ease,opacity .15s ease}svg .connector.is-highlighted .connector-halo{opacity:1}svg .connector.is-highlighted .connector-core{fill:#ffffff;stroke:#ffffff;filter:url(#strongGlow)}svg .connector.is-highlighted .connector-pad{stroke:#f3fdff;fill:#59d8f0;filter:url(#wireGlow)}svg .connector.is-highlighted .connector-text{fill:#ffffff!important;opacity:1!important;filter:url(#wireGlow)}
+@keyframes wave{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(1.25)}}
+svg .wave{transform-box:fill-box;transform-origin:center;animation:wave 1.6s ease-out infinite}svg .wave.w2{animation-delay:.53s}svg .wave.w3{animation-delay:1.06s}
+@keyframes pop{0%,8%{opacity:0;transform:translateY(14px)}18%,100%{opacity:1;transform:none}}
+svg .bubble{animation:pop 4s ease-out infinite}
+body.static svg .bubble,body.static svg .wave{animation:none}body.static svg .wave.w2{transform:scale(.8);opacity:.6}body.static svg .wave.w3{transform:scale(1.1);opacity:.3}body.static #toolbar{display:none}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama animado de conexiones: ESP32-CAM AI-Thinker, sensor de movimiento PIR HC-SR501 con OUT a GPIO13 y fuente USB de 5 V; al detectar movimiento la foto llega a Telegram">
+<defs>
+ <radialGradient id="bg" cx="52%" cy="48%" r="78%"><stop stop-color="#132a43"/><stop offset="1" stop-color="#081526"/></radialGradient>
+ <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" fill="#49708f" opacity=".19"/></pattern>
+ <linearGradient id="board" x2=".2" y2="1"><stop stop-color="#2a3f33"/><stop offset="1" stop-color="#14231b"/></linearGradient>
+ <linearGradient id="metal" x2=".7" y2="1"><stop stop-color="#f0f7ff"/><stop offset=".6" stop-color="#a2b6c8"/><stop offset="1" stop-color="#71899f"/></linearGradient>
+ <linearGradient id="pirGradient" x2=".15" y2="1"><stop stop-color="#1f8a55"/><stop offset="1" stop-color="#0f5233"/></linearGradient>
+ <radialGradient id="dome" cx="40%" cy="35%" r="70%"><stop stop-color="#ffffff"/><stop offset=".7" stop-color="#e6ecef"/><stop offset="1" stop-color="#b8c4cb"/></radialGradient>
+ <linearGradient id="usbGradient" x2=".2" y2="1"><stop stop-color="#5b3fb8"/><stop offset="1" stop-color="#34217a"/></linearGradient>
+ <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#17212b"/><stop offset="1" stop-color="#0e1621"/></linearGradient>
+ <linearGradient id="photo" x2="0" y2="1"><stop stop-color="#47607a"/><stop offset="1" stop-color="#1f2d3c"/></linearGradient>
+ <filter id="wireGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="strongGlow" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow" x="-25%" y="-25%" width="150%" height="165%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#020913" flood-opacity=".65"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<!-- Encabezado -->
+<path d="M52 116H1548" stroke="#34516a" stroke-width="1.4"/>
+<rect x="52" y="32" width="10" height="67" rx="5" fill="#3bd7f8"/>
+<text x="82" y="49" font-size="31" font-weight="800">ESP32-CAM + TELEGRAM</text>
+<text x="82" y="84" font-size="20" class="muted">Cámara con sensor de movimiento · Conexiones físicas</text>
+<g transform="translate(1198 33)"><rect width="350" height="63" rx="12" fill="#142b43" stroke="#31506a"/><text x="18" y="19" font-size="14" class="muted">ETAPAS</text><text id="count" x="18" y="43" font-weight="800" font-size="23">0 / 9</text><g id="progress" transform="translate(120 33)"></g></g>
+<text x="1168" y="84" font-size="14" text-anchor="end" class="muted">GND común · OUT del PIR = 3.3 V (seguro para GPIO13)</text>
+<g id="wires"></g>
+<!-- ESP32-CAM AI-Thinker -->
+<g id="esp" opacity="0" visibility="hidden" filter="url(#shadow)">
+ <rect x="640" y="150" width="300" height="520" rx="16" fill="url(#board)" stroke="#5f8a70" stroke-width="2.5"/>
+ <text x="790" y="178" font-size="15" font-weight="800" text-anchor="middle" fill="#cfe9d8" style="fill:#cfe9d8">ESP32-CAM</text>
+ <text x="790" y="198" font-size="12" text-anchor="middle" class="muted">AI-THINKER</text>
+ <!-- módulo de cámara OV2640 -->
+ <rect x="742" y="250" width="96" height="58" rx="4" fill="#c79a3a" opacity=".85"/>
+ <rect x="735" y="300" width="110" height="110" rx="12" fill="#111a22" stroke="#4a6476" stroke-width="2"/>
+ <circle cx="790" cy="355" r="42" fill="#0a0f14" stroke="#5d7a8e" stroke-width="3"/>
+ <circle cx="790" cy="355" r="28" fill="#1a2b44" stroke="#2f4a6e" stroke-width="2"/>
+ <circle cx="790" cy="355" r="13" fill="#3a5f9a"/><circle cx="782" cy="347" r="5" fill="#cfe6ff" opacity=".8"/>
+ <text x="790" y="425" font-size="12" text-anchor="middle" class="muted">OV2640</text>
+ <!-- flash -->
+ <rect x="725" y="455" width="30" height="30" rx="4" fill="#f4f4ea" stroke="#fffbd0" stroke-width="2"/><circle cx="740" cy="470" r="8" fill="#fffde8"/>
+ <text x="740" y="500" font-size="11" text-anchor="middle" class="muted">FLASH</text>
+ <!-- ESP32-S blindado -->
+ <rect x="775" y="450" width="80" height="120" rx="6" fill="url(#metal)" stroke="#8799ac"/>
+ <text x="815" y="503" font-size="13" font-weight="900" text-anchor="middle" style="fill:#152b40">ESP32-S</text>
+ <text x="815" y="522" font-size="10" text-anchor="middle" style="fill:#2b4258">WiFi + BT</text>
+ <!-- botón RST -->
+ <rect x="722" y="590" width="34" height="22" rx="4" fill="#8195a6"/><rect x="731" y="595" width="16" height="12" rx="3" fill="#162a3a"/>
+ <text x="739" y="625" font-size="11" text-anchor="middle" class="muted">RST</text>
+ <text x="815" y="600" font-size="11" text-anchor="middle" class="muted">microSD (atrás)</text>
+</g>
+<g id="boardpins" opacity="0" visibility="hidden"></g>
+<!-- Fuente USB 5 V -->
+<g id="power" opacity="0" visibility="hidden" filter="url(#shadow)">
+ <text class="component-title" x="1180" y="160">FUENTE USB 5 V</text><text class="component-sub" x="1180" y="186">Cargador de 5 V / 2 A</text>
+ <rect x="1180" y="205" width="250" height="100" rx="14" fill="url(#usbGradient)" stroke="#9c86f0" stroke-width="2"/>
+ <rect x="1384" y="235" width="62" height="40" rx="14" fill="url(#metal)" stroke="#d0dbe5"/><rect x="1396" y="248" width="38" height="14" rx="7" fill="#1b2633"/>
+ <text x="1300" y="280" font-size="13" text-anchor="middle" fill="#dcd3ff" style="fill:#dcd3ff">MÓDULO USB-C</text>
+ <g font-size="13" font-weight="bold"><text x="1202" y="230">VBUS 5V</text><text x="1202" y="280">GND</text></g>
+</g>
+<!-- Sensor PIR HC-SR501 -->
+<g id="pir" opacity="0" visibility="hidden" filter="url(#shadow)">
+ <text class="component-title" x="80" y="300">SENSOR PIR HC-SR501</text><text class="component-sub" x="80" y="328">Detecta movimiento (calor humano)</text>
+ <rect x="110" y="350" width="230" height="240" rx="14" fill="url(#pirGradient)" stroke="#55d896" stroke-width="2"/>
+ <rect x="140" y="390" width="150" height="150" rx="8" fill="#0c3a24" opacity=".6"/>
+ <circle cx="215" cy="465" r="68" fill="url(#dome)" stroke="#c9d6dc" stroke-width="2"/>
+ <g stroke="#b5c3ca" stroke-width="1.4" fill="none" opacity=".8"><path d="M163 437H267M153 465H277M163 493H267"/><path d="M187 405V525M215 398V532M243 405V525"/></g>
+ <g><circle cx="150" cy="565" r="11" fill="#f19a2c" stroke="#ffc87a"/><path d="M144 565H156" stroke="#7a4100" stroke-width="3"/><circle cx="185" cy="565" r="11" fill="#f19a2c" stroke="#ffc87a"/><path d="M185 559V571" stroke="#7a4100" stroke-width="3"/></g>
+ <text x="150" y="583" font-size="9" text-anchor="middle" fill="#bfe8d0" style="fill:#bfe8d0">SENS</text><text x="185" y="583" font-size="9" text-anchor="middle" fill="#bfe8d0" style="fill:#bfe8d0">TIEMPO</text>
+ <g font-size="13" font-weight="bold" text-anchor="end"><text x="328" y="400">VCC</text><text x="328" y="465">OUT</text><text x="328" y="530">GND</text></g>
+ <!-- ondas de movimiento (visibles al final) -->
+</g>
+<g id="waves" opacity="0" visibility="hidden" pointer-events="none">
+ <circle class="wave" cx="215" cy="465" r="95" fill="none" stroke="#56e49a" stroke-width="3"/>
+ <circle class="wave w2" cx="215" cy="465" r="95" fill="none" stroke="#56e49a" stroke-width="3"/>
+ <circle class="wave w3" cx="215" cy="465" r="95" fill="none" stroke="#56e49a" stroke-width="3"/>
+</g>
+<!-- Celular con Telegram -->
+<g id="phone" opacity="0" visibility="hidden" filter="url(#shadow)">
+ <rect x="1215" y="345" width="215" height="380" rx="28" fill="#0b0f14" stroke="#5b6f83" stroke-width="3"/>
+ <rect x="1227" y="360" width="191" height="350" rx="18" fill="url(#screen)"/>
+ <rect x="1227" y="360" width="191" height="46" rx="18" fill="#22303f"/><rect x="1227" y="390" width="191" height="16" fill="#22303f"/>
+ <circle cx="1252" cy="383" r="13" fill="#2aa3e8"/><text x="1252" y="384" font-size="14" text-anchor="middle">📷</text>
+ <text x="1272" y="377" font-size="13" font-weight="800">Mi Cámara</text><text x="1272" y="393" font-size="10" class="muted">bot</text>
+ <g class="bubble">
+  <rect x="1238" y="420" width="170" height="182" rx="12" fill="#2b5278"/>
+  <rect x="1245" y="427" width="156" height="117" rx="8" fill="url(#photo)"/>
+  <rect x="1245" y="512" width="156" height="32" fill="#1a2533"/>
+  <g fill="#0d1520"><circle cx="1322" cy="468" r="15"/><path d="M1296 530Q1298 489 1322 487Q1346 489 1348 530Z"/></g>
+  <rect x="1345" y="440" width="36" height="52" rx="2" fill="#2d4157" stroke="#6b86a0"/>
+  <text x="1245" y="560" font-size="11" font-weight="800">🚨 ¡Movimiento detectado!</text>
+  <text x="1247" y="580" font-size="11" class="muted" style="fill:#b9d3ea">24/12/2026 21:14:07</text>
+  <text x="1400" y="595" font-size="9" text-anchor="end" style="fill:#8fb4d6">21:14 ✓✓</text>
+ </g>
+ <rect x="1238" y="664" width="170" height="32" rx="16" fill="#1d2733"/><text x="1252" y="681" font-size="12" class="muted">/foto</text>
+</g>
+<g id="terminals"></g>
+<!-- Franja de estado -->
+<rect x="52" y="748" width="1496" height="92" rx="15" fill="#0c1b2b" stroke="#355169" stroke-width="1.6"/>
+<rect id="statusAccent" x="52" y="748" width="9" height="92" rx="4" fill="#3bd7f8"/>
+<text id="statusTitle" x="83" y="772" font-size="23" font-weight="800">LISTO PARA EL MONTAJE</text>
+<text id="statusLine" x="83" y="811" font-size="19" class="muted">Pulsa Enter para mostrar la ESP32-CAM y después cada componente con sus conexiones.</text>
+<text id="stepLabel" x="1517" y="772" font-size="17" text-anchor="end" font-weight="800" class="muted">INICIO</text>
+</svg>
+<div id="toolbar" role="group" aria-label="Controles de la presentación">
+<button id="prev" title="Flecha izquierda">← Anterior</button><button id="next" class="primary" title="Enter o Espacio">Enter · Siguiente</button><button id="auto" title="A: Reproducir automáticamente">▶ Auto</button><button id="reset" title="R: Reiniciar">↺ Reiniciar</button><select id="speed" title="Velocidad de animación" aria-label="Velocidad"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select><span class="sep"></span><button id="full" title="F: Pantalla completa">⛶ Pantalla completa</button><button id="clean" title="H: Ocultar controles">Ocultar</button>
+</div>
+<script>
+(()=>{'use strict';
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const svg=(tag,attrs={},parent)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(parent)parent.appendChild(el);return el};
+const txt=(parent,x,y,value,attrs={})=>{const e=svg('text',{x,y,...attrs},parent);e.textContent=value;return e};
+const hoverPins=[];
+const colors={blue:'#39c7ff',red:'#ff665f',gnd:'#c6d6e8',green:'#56e49a',yellow:'#ffd34e',purple:'#b98bff'};
+// Pines de la ESP32-CAM AI-Thinker (vista frontal, cámara arriba).
+const pinLeft=['5V','GND','IO12','IO13','IO15','IO14','IO2','IO4'];
+const pinRight=['3V3','IO16','IO0','GND','VCC','U0R','U0T','GND'];
+const activeL={0:colors.red,1:colors.gnd,3:colors.yellow};const activeR={3:colors.gnd,7:colors.gnd};
+const pinY=i=>210+i*58;
+for(let i=0;i<8;i++)for(const [side,pins,active,x,sgn] of [['l',pinLeft,activeL,640,1],['r',pinRight,activeR,940,-1]]){
+ const y=pinY(i),c=active[i],g=svg('g',{class:'connector','data-pin':pins[i]},$('boardpins'));
+ hoverPins.push({x,y,group:g,step:0,xMin:side==='l'?x-19:x-70,xMax:side==='l'?x+70:x+19,yMin:y-15,yMax:y+15});
+ svg('circle',{class:'connector-halo',cx:x,cy:y,r:13,fill:'none',stroke:c||'#39c7ff','stroke-width':3,filter:'url(#strongGlow)'},g);
+ svg('rect',{class:'connector-pad',x:x-9,y:y-7,width:18,height:14,rx:3,fill:c?'#a78a49':'#435361',stroke:c?c:'#6c7a86','stroke-width':c?2:1},g);
+ svg('circle',{class:'connector-core',cx:x,cy:y,r:4.2,fill:c?'#172634':'#1b2934',stroke:c||'#7a8a95','stroke-width':1.6},g);
+ txt(g,x+sgn*18,y,pins[i],{'text-anchor':side==='l'?'start':'end',class:'pintext connector-text',style:`fill:${c||'#8fa0ae'};opacity:${c?1:.72}`});
+ svg('rect',{class:'connector-hit',x:side==='l'?x-14:x-70,y:y-14,width:84,height:28,rx:3},g);
+}
+const terminalSets={
+ power:[[1180,230,colors.red],[1180,280,colors.gnd]],
+ pir:[[340,400,colors.red],[340,465,colors.yellow],[340,530,colors.gnd]]
+};
+const revealStep={power:1,pir:4};
+for(const [id,points] of Object.entries(terminalSets)){
+  const g=svg('g',{id:id+'-terminals',opacity:0,visibility:'hidden'},$('terminals'));
+  points.forEach(([x,y,c],i)=>{
+    const pin=svg('g',{class:'connector'},g);
+    hoverPins.push({x,y,group:pin,step:revealStep[id],r:22});
+    svg('circle',{class:'connector-halo',cx:x,cy:y,r:14,fill:'none',stroke:c,'stroke-width':3,filter:'url(#strongGlow)'},pin);
+    svg('circle',{class:'connector-core',cx:x,cy:y,r:6.5,fill:'#0c1f2c',stroke:c,'stroke-width':2.4},pin);
+    svg('circle',{class:'connector-hit',cx:x,cy:y,r:16},pin);
+  });
+}
+const wireData=[
+ {name:'FUENTE · 5 V',desc:'VBUS (5 V) del módulo USB-C → pin 5V de la ESP32-CAM. No uses el pin 3V3 para alimentarla.',color:colors.red,paths:['M1180 230H1075Q1060 230 1060 215V148Q1060 133 1045 133H605Q590 133 590 148V195Q590 210 605 210H640']},
+ {name:'FUENTE · TIERRA',desc:'GND del módulo USB-C → GND de la ESP32-CAM (lado derecho).',color:colors.gnd,paths:['M1180 280H1015Q1000 280 1000 295V369Q1000 384 985 384H940']},
+ {name:'PIR · ALIMENTACIÓN',desc:'VCC del PIR → pin 5V de la ESP32-CAM. El HC-SR501 necesita de 5 a 20 V.',color:colors.red,paths:['M340 400H575Q590 400 590 385V225Q590 210 605 210H640']},
+ {name:'PIR · SEÑAL',desc:'OUT del PIR → GPIO13. Sale a 3.3 V cuando detecta movimiento, así que no necesita divisor.',color:colors.yellow,paths:['M340 465H600Q615 465 615 450V399Q615 384 630 384H640']},
+ {name:'PIR · TIERRA',desc:'GND del PIR → GND de la ESP32-CAM. La tierra es común a todo.',color:colors.gnd,paths:['M340 530H545Q560 530 560 545V700Q560 715 575 715H985Q1000 715 1000 700V631Q1000 616 985 616H940']}
+];
+const reveal=(name,desc,color,ids)=>({name,desc,color,ids});
+const data=[
+ reveal('ESP32-CAM AI-THINKER','La cámara con Wi-Fi. Antes de cablear, grábale firmware.bin con su base USB ESP32-CAM-MB.',colors.blue,['esp','boardpins']),
+ reveal('FUENTE USB DE 5 V','Un módulo USB-C (o un cable USB recortado) con un cargador de 5 V y al menos 2 A.',colors.purple,['power','power-terminals']),
+ wireData[0],wireData[1],
+ reveal('SENSOR PIR HC-SR501','Detecta el calor de una persona que se mueve. Gira TIEMPO al mínimo y SENS a la mitad.',colors.green,['pir','pir-terminals']),
+ wireData[2],wireData[3],wireData[4],
+ reveal('¡FOTO A TU CELULAR!','Al detectar movimiento, la ESP32-CAM toma la foto y tu bot de Telegram te la manda al instante.',colors.blue,['phone','waves'])
+];
+const groups=data.map((d,i)=>{
+ const len=214/data.length;
+ svg('rect',{x:i*len,y:-4,width:len-3,height:8,rx:3,fill:'#3a5269',id:'progress'+i},$('progress'));
+ if(d.ids)return {reveal:d.ids.map($)};
+ const g=svg('g',{class:'stepgroup'},$('wires'));
+ const paths=d.paths.map(path=>{
+  const base=svg('path',{d:path,class:'wirebase trace',pathLength:1},g);
+  const line=svg('path',{d:path,stroke:d.color,class:'wire trace',pathLength:1},g);
+  const length=line.getTotalLength(),samples=[];
+  const count=Math.max(1,Math.ceil(length/5));
+  for(let n=0;n<=count;n++){const at=length*n/count,q=line.getPointAtLength(at);samples.push({x:q.x,y:q.y,at});}
+  return {base,line,length,samples,path,visible:0};});
+ const dot=svg('circle',{r:5.6,class:'hotpoint',opacity:0},g); const ring=svg('circle',{r:13,fill:'none',stroke:d.color,'stroke-width':3,opacity:0},g);
+ const total=paths.reduce((a,p)=>a+p.length,0);
+ return {g,paths,dot,ring,total};});
+let target=0,t=0,raf=0,auto=false,token=0,last=0,speed=2,clean=false;
+const duration=1350;const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));const easing=p=>p*p*(3-2*p);
+const stage=$('stage');
+const neon=svg('g',{'pointer-events':'none',visibility:'hidden'},stage);
+const neonWires=svg('g',{visibility:'hidden'},neon);
+const neonPin=svg('g',{visibility:'hidden'},neon);
+svg('circle',{cx:0,cy:0,r:25,fill:'#18dfff','fill-opacity':.17},neonPin);
+svg('circle',{cx:0,cy:0,r:17,fill:'none',stroke:'#00dcff','stroke-width':10,opacity:.32},neonPin);
+svg('circle',{cx:0,cy:0,r:14,fill:'#00bfff','fill-opacity':.35,stroke:'#00f4ff','stroke-width':4,filter:'url(#strongGlow)'},neonPin);
+svg('circle',{cx:0,cy:0,r:14,fill:'none',stroke:'#a8ffff','stroke-width':2.5},neonPin);
+svg('circle',{cx:0,cy:0,r:6,fill:'#ffffff',stroke:'#00f5ff','stroke-width':2,filter:'url(#wireGlow)'},neonPin);
+let selectedPin=null,selectedWire=null;
+function clearHighlight(){
+ if(selectedPin)selectedPin.group.classList.remove('is-highlighted');
+ selectedPin=null;selectedWire=null;
+ neon.setAttribute('visibility','hidden');neonPin.setAttribute('visibility','hidden');neonWires.setAttribute('visibility','hidden');
+}
+function showPin(p){
+ if(selectedPin===p)return;
+ clearHighlight();selectedPin=p;p.group.classList.add('is-highlighted');
+ neonPin.setAttribute('transform',`translate(${p.x} ${p.y})`);
+ neon.setAttribute('visibility','visible');neonPin.setAttribute('visibility','visible');
+}
+function showWire(groupIndex){
+ if(selectedWire===groupIndex)return;
+ clearHighlight();selectedWire=groupIndex;neonWires.replaceChildren();
+ for(const p of groups[groupIndex].paths){
+  if(p.visible<=0)continue;
+  const common={d:p.path,fill:'none','stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1-p.visible};
+  svg('path',{...common,stroke:'#00dfff','stroke-width':23,opacity:.22},neonWires);
+  svg('path',{...common,stroke:'#00eaff','stroke-width':12,opacity:.95,filter:'url(#strongGlow)'},neonWires);
+  svg('path',{...common,stroke:'#c9ffff','stroke-width':5,opacity:1},neonWires);
+ }
+ neon.setAttribute('visibility','visible');neonWires.setAttribute('visibility','visible');
+}
+function findHighlight(x,y){
+ let pin=null,pinDistance=Infinity;
+ for(const p of hoverPins){
+  if(t<p.step+1)continue;
+  const dist=Math.hypot(x-p.x,y-p.y);
+  const inside=p.r?dist<=p.r:(x>=p.xMin&&x<=p.xMax&&y>=p.yMin&&y<=p.yMax);
+  if(inside&&dist<pinDistance){pin=p;pinDistance=dist;}
+ }
+ if(pin){showPin(pin);return;}
+ let best=-1,bestDist=13;
+ for(let i=0;i<groups.length;i++){
+  const g=groups[i];if(!g.paths||t<=i)continue;
+  for(const p of g.paths){
+   if(p.visible<=0)continue;
+   for(const q of p.samples){
+    if(q.at>p.length*p.visible+2)break;
+    const dist=Math.hypot(x-q.x,y-q.y);
+    if(dist<bestDist){best=i;bestDist=dist;}
+   }
+  }
+ }
+ if(best>=0)showWire(best);else clearHighlight();
+}
+function handlePointer(e){
+ const matrix=stage.getScreenCTM();if(!matrix){clearHighlight();return;}
+ const point=stage.createSVGPoint();point.x=e.clientX;point.y=e.clientY;
+ const q=point.matrixTransform(matrix.inverse());
+ findHighlight(q.x,q.y);
+}
+function leavePointer(){clearHighlight();}
+stage.addEventListener('pointermove',handlePointer);
+stage.addEventListener('pointerleave',leavePointer);
+window.addEventListener('blur',leavePointer);
+function render(){
+ groups.forEach((s,i)=>{
+  const raw=clamp(t-i),u=easing(raw);
+  $('progress'+i).setAttribute('fill',raw>0?data[i].color:'#3a5269');$('progress'+i).setAttribute('opacity',raw>0&&raw<1?.55:1);
+  if(s.reveal){
+   s.reveal.forEach(el=>{el.style.opacity=u;el.style.visibility=raw>0?'visible':'hidden';el.style.transform=`translateY(${(1-u)*18}px)`;});
+   return;
+  }
+  const dist=u*s.total;
+  s.g.style.opacity=raw>0?1:0;let offset=0,found=false;
+  s.paths.forEach(p=>{const f=clamp((dist-offset)/p.length);p.visible=f;p.line.style.strokeDashoffset=p.base.style.strokeDashoffset=1-f;
+    if(!found&&dist<=offset+p.length){const q=p.line.getPointAtLength(clamp(dist-offset,0,p.length));s.dot.setAttribute('cx',q.x);s.dot.setAttribute('cy',q.y);found=true;}offset+=p.length;});
+  s.dot.setAttribute('opacity',raw>0&&raw<1?1:0);
+  const lastPath=s.paths.at(-1),end=lastPath.line.getPointAtLength(lastPath.length);
+  s.ring.setAttribute('cx',end.x);s.ring.setAttribute('cy',end.y);s.ring.setAttribute('r',12+20*clamp((raw-.9)*10));s.ring.setAttribute('opacity',raw>.9&&raw<1?(1-raw)*8:0);
+ });
+ const index=target===0?-1:Math.min(data.length-1,target-1);
+ $('count').textContent=`${Math.floor(t+1e-5)} / ${data.length}`;
+ if(index<0){$('statusTitle').textContent='LISTO PARA EL MONTAJE';$('statusLine').textContent='Pulsa Enter para mostrar la ESP32-CAM y después cada componente con sus conexiones.';$('stepLabel').textContent='INICIO';$('statusAccent').setAttribute('fill','#3bd7f8');}
+ else if(t>=data.length){$('statusTitle').textContent='MONTAJE COMPLETO';$('statusLine').textContent='PIR: VCC → 5V · OUT → GPIO13 · GND → GND   |   Fuente: 5V y GND   |   Graba firmware.bin y configura en Camara-XXXX.';$('stepLabel').textContent=`${data.length} / ${data.length}`;$('statusAccent').setAttribute('fill','#56e49a');}
+ else{const d=data[index];$('statusTitle').textContent=d.name;$('statusLine').textContent=d.desc;$('stepLabel').textContent=`PASO ${index+1} / ${data.length}`;$('statusAccent').setAttribute('fill',d.color);}
+ $('prev').disabled=target===0;$('next').disabled=target===data.length;$('auto').textContent=auto?'Ⅱ Pausar':'▶ Auto';
+}
+function stopAuto(){auto=false;token++;render();}
+function goto(n,animate=true){leavePointer();cancelAnimationFrame(raf);target=clamp(n,0,data.length);last=performance.now();if(!animate||t>target){t=target;render();return;}render();const frame=now=>{const elapsed=Math.min(70,now-last);last=now;t=Math.min(target,t+elapsed*speed/duration);render();if(t<target)raf=requestAnimationFrame(frame);else if(auto)queueAuto();};if(t<target)raf=requestAnimationFrame(frame);else if(auto)queueAuto();}
+function queueAuto(){const k=token;setTimeout(()=>{if(!auto||k!==token)return;if(target>=data.length){stopAuto();return;}goto(target+1)},650/speed);}
+function next(){stopAuto();if(target<data.length)goto(target+1);}
+function back(){stopAuto();goto(target-1,false);}
+function reset(){stopAuto();goto(0,false);}
+function toggleAuto(){if(auto){stopAuto();return;}if(target===data.length)goto(0,false);auto=true;token++;goto(target+1);}
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){console.warn('Pantalla completa no disponible',e);}}
+function toggleClean(){clean=!clean;document.body.classList.toggle('clean',clean);if(clean&&document.activeElement instanceof HTMLElement)document.activeElement.blur();}
+$('prev').onclick=back;$('next').onclick=next;$('auto').onclick=toggleAuto;$('reset').onclick=reset;$('full').onclick=fullscreen;$('clean').onclick=toggleClean;$('speed').onchange=e=>speed=Number(e.target.value);
+$('stage').addEventListener('click',next);
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;const f={Enter:next,' ':next,ArrowRight:next,ArrowLeft:back,Home:reset,r:reset,R:reset,a:toggleAuto,A:toggleAuto,f:fullscreen,F:fullscreen,h:toggleClean,H:toggleClean,Escape:()=>{if(clean)toggleClean();}}[e.key];if(f){e.preventDefault();f();}});
+// ?completo muestra el diagrama terminado (para capturas)
+if(new URLSearchParams(location.search).has('completo')){t=target=data.length;document.body.classList.add('static');}
+render();
+})();
+</script></body></html>
