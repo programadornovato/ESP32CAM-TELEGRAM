@@ -36,7 +36,7 @@ Cámara de seguridad casera con una **ESP32-CAM AI-Thinker** y un **sensor de mo
 
 👉 **[Abrir el diagrama completo](https://programadornovato.github.io/ESP32CAM-TELEGRAM/PRESENTACION_ESP32CAM_TELEGRAM.html?completo)** en tu navegador.
 
-🎬 **[Ver presentación animada](https://programadornovato.github.io/ESP32CAM-TELEGRAM/PRESENTACION_ESP32CAM_TELEGRAM.html)**: las conexiones paso a paso (ESP32-CAM → fuente → sensor PIR → celular). Presiona **ENTER** o da clic para avanzar, **←** para regresar, **A** para automático, **F** pantalla completa. También puedes descargar [`PRESENTACION_ESP32CAM_TELEGRAM.html`](PRESENTACION_ESP32CAM_TELEGRAM.html) y abrirla sin internet.
+🎬 **[Ver presentación animada](https://programadornovato.github.io/ESP32CAM-TELEGRAM/PRESENTACION_ESP32CAM_TELEGRAM.html)**: las conexiones paso a paso (ESP32-CAM → fuente → sensor PIR → celular). Presiona **ENTER** o da clic para avanzar, **←** para regresar, **rueda** para zoom, **F** pantalla completa. También puedes descargar [`PRESENTACION_ESP32CAM_TELEGRAM.html`](PRESENTACION_ESP32CAM_TELEGRAM.html) y abrirla sin internet.
 
 | Componente | Pin | ESP32-CAM |
 |---|---|---|
