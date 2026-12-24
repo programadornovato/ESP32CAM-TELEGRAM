@@ -129,7 +129,7 @@
 <circle cx="730" cy="250" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="254" text-anchor="end" fill="#93A99C">3V3</text>
 <circle cx="730" cy="296" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="300" text-anchor="end" fill="#93A99C">IO16</text>
 <circle cx="730" cy="342" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="346" text-anchor="end" fill="#93A99C">IO0</text>
-<circle cx="730" cy="388" r="6" fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"/><text class="th" x="716" y="392" text-anchor="end" fill="#FFFFFF">GND</text>
+<circle cx="730" cy="388" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="392" text-anchor="end" fill="#93A99C">GND</text>
 <circle cx="730" cy="434" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="438" text-anchor="end" fill="#93A99C">VCC</text>
 <circle cx="730" cy="480" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="484" text-anchor="end" fill="#93A99C">U0R</text>
 <circle cx="730" cy="526" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="716" y="530" text-anchor="end" fill="#93A99C">U0T</text>
@@ -227,16 +227,16 @@
 const C={"v5":"#FF5A5A","gnd":"#AEB6CC","out":"#FFE45C"};
 const W={
  pv:{g:"Fuente de poder 5 V",c:C.v5,t:["Fuente +","5V"],d:"M904 120H470V250H510"},
- pg:{g:"Fuente de poder 5 V",c:C.gnd,t:["Fuente −","GND"],d:"M904 168H800V388H730"},
+ pg:{g:"Fuente de poder 5 V",c:C.gnd,t:["Fuente −","GND (junto a 5V)"],d:"M904 168H490V243A7 7 0 0 1 490 257V296H510"},
  vcc:{g:"Sensor PIR",c:C.v5,t:["PIR VCC","5V"],d:"M280 250H510",dot:[470,250,C.v5]},
  out:{g:"Sensor PIR",c:C.out,t:["PIR OUT","IO13"],d:"M280 320H440V388H510"},
- sgnd:{g:"Sensor PIR",c:C.gnd,t:["PIR GND","GND"],d:"M280 390H390V327A7 7 0 0 0 390 313V296H510"}
+ sgnd:{g:"Sensor PIR",c:C.gnd,t:["PIR GND","GND"],d:"M280 390H390V327A7 7 0 0 0 390 313V296H510",dot:[490,296,C.gnd]}
 };
 const FULL=[30,60,1240,810];
 const STEPS=[
  {intro:true,view:FULL},
  {n:"Paso 1",title:"ESP32‑CAM",sub:"Modelo AI‑Thinker. La cámara con Wi‑Fi: toma la foto y la manda.",comps:["c-board"],wires:[],notes:["Primero grábale <b>firmware.bin</b> en su base USB","Después quítala de la base: tapa los pines"],view:[380,176,480,470]},
- {n:"Paso 2",title:"Fuente de poder de 5 V",sub:"El + va al pin 5V y el − va a GND.",comps:["c-power"],wires:["pv","pg"],warn:"⚠️ De 5 V y 2 A o más. Si es ajustable, ponla en 5 V antes de conectar. Nunca al 3V3.",view:[440,60,830,590]},
+ {n:"Paso 2",title:"Fuente de poder de 5 V",sub:"El + va al pin 5V y el − al GND que está junto a 5V.",comps:["c-power"],wires:["pv","pg"],warn:"⚠️ De 5 V y 2 A o más. Si es ajustable, ponla en 5 V antes de conectar. Nunca al 3V3.",view:[440,60,830,590]},
  {n:"Paso 3",title:"Sensor PIR HC‑SR501",sub:"Detecta el calor de una persona que se mueve.",comps:["c-pir"],wires:["vcc","out","sgnd"],notes:["<b>TIEMPO</b> al mínimo · <b>SENS</b> a la mitad"],warn:"⚠️ Los nombres de los pines están debajo de la cúpula blanca. Lee las letras, no confíes en el orden.",view:[50,150,720,500]},
  {n:"¡Listo!",title:"¡Foto a tu celular!",sub:"Alguien pasa, el sensor avisa y tu bot de Telegram te manda la foto.",comps:["c-person","c-phone"],wires:[],notes:["Pide una foto cuando quieras con <b>/foto</b>"],final:true,view:FULL}
 ];

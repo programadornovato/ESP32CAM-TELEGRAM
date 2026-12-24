@@ -40,7 +40,7 @@ Cámara de seguridad casera con una **ESP32-CAM AI-Thinker** y un **sensor de mo
 | Componente | Pin | ESP32-CAM |
 |---|---|---|
 | **PIR HC-SR501** | VCC / OUT / GND | 5V / **IO13** / GND |
-| **Fuente de poder 5 V** | + / − | 5V / GND |
+| **Fuente de poder 5 V** | + / − | 5V / GND (el que está junto a 5V) |
 
 - Si tu fuente es ajustable, **ponla en 5 V antes de conectar** la cámara. Cuida que **+** y **−** no queden al revés.
 - El **OUT del HC-SR501 sale a 3.3 V**: va directo a IO13, sin resistencias.
